@@ -60,6 +60,30 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   return { status: "check-email", message: "Check your inbox to confirm your email, then sign in.", email: parsed.data.email };
 }
 
+const magicEmail = z.object({ email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")) });
+
+/** Passwordless sign-in: emails a one-time link that lands on /auth/confirm. Creates the account if needed. */
+export async function sendMagicLink(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured) return notConfigured();
+  const parsed = magicEmail.safeParse({ email: formData.get("email") });
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
+
+  const h = await headers();
+  const origin = h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  const next = safeNext(formData.get("next"));
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email: parsed.data.email,
+    options: { emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}`, shouldCreateUser: true },
+  });
+  if (error) {
+    const message = error.status === 429 ? "Too many requests — wait a minute before requesting another link." : error.message;
+    return { status: "error", message, email: parsed.data.email };
+  }
+  return { status: "check-email", message: "Magic link sent.", email: parsed.data.email };
+}
+
 /** One-click sign-in to the shared demo workspace. Credentials stay server-side in DEMO_EMAIL / DEMO_PASSWORD. */
 export async function signInDemo() {
   const email = process.env.DEMO_EMAIL;

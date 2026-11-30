@@ -2,34 +2,26 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { ChevronDown, CircleAlert, CircleCheck, Clock3, ShieldCheck, Sparkles, X } from "lucide-react";
-import { submitDemo } from "@/app/actions/submitDemo";
-import { COMPANY_SIZES, initialDemoState } from "@/lib/demo";
+import { submitDemoRequest } from "@/app/actions/workspace";
+import { SUITES, TEAM_SIZES, TEAM_SIZE_LABELS, initialDemoState } from "@/lib/demo";
 import { Field, Honeypot, SubmitButton, inputClass } from "./FormControls";
 import type { DemoIntent } from "./DemoModalProvider";
 
-const SIZE_LABELS: Record<(typeof COMPANY_SIZES)[number], string> = {
-  "1-49": "1–49 employees",
-  "50-249": "50–249 employees",
-  "250-999": "250–999 employees",
-  "1000-4999": "1,000–4,999 employees",
-  "5000+": "5,000+ employees",
-};
-
 const COPY: Record<DemoIntent, { title: string; body: string; cta: string }> = {
   demo: {
-    title: "See Veridian on your own data",
-    body: "A solutions architect will tailor a 30-minute live walkthrough to your revenue stack and workflows.",
+    title: "See Veridian One on your own data",
+    body: "A solutions architect will tailor a 30-minute live walkthrough across CRM, service, finance and AI agents.",
     cta: "Request my demo",
   },
   trial: {
-    title: "Start your 30-day enterprise trial",
-    body: "Get a fully provisioned sandbox with sample data, all eight modules and guided onboarding.",
+    title: "Start your 30-day Veridian One trial",
+    body: "Get a fully provisioned workspace with sample data, all twelve apps and guided onboarding.",
     cta: "Start free trial",
   },
 };
 
 export function DemoModal({ intent, onClose }: { intent: DemoIntent; onClose: () => void }) {
-  const [state, formAction] = useActionState(submitDemo, initialDemoState);
+  const [state, formAction] = useActionState(submitDemoRequest, initialDemoState);
   const dialogRef = useRef<HTMLDivElement>(null);
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const copy = COPY[intent];
@@ -80,9 +72,9 @@ export function DemoModal({ intent, onClose }: { intent: DemoIntent; onClose: ()
         <aside className="relative hidden overflow-hidden bg-pine p-8 text-alabaster md:block">
           <div className="bg-grid absolute inset-0 opacity-20 [background-size:28px_28px]" aria-hidden />
           <div className="relative">
-            <span className="eyebrow text-terracotta-50/80">Veridian 4.0</span>
+            <span className="eyebrow text-terracotta-50/80">Veridian One · 2026</span>
             <p className="mt-3 font-display text-2xl leading-tight font-bold tracking-[-0.02em]">
-              The operating system for autonomous revenue.
+              One AI platform for the whole business.
             </p>
             <ul className="mt-8 space-y-5 text-sm">
               {[
@@ -187,32 +179,48 @@ export function DemoModal({ intent, onClose }: { intent: DemoIntent; onClose: ()
                       className={inputClass}
                     />
                   </Field>
-                  <Field id="dm-company_size" label="Company size" error={err.company_size}>
+                  <Field id="dm-team_size" label="Team size" error={err.team_size}>
                     <div className="relative">
-                    <select
-                      id="dm-company_size"
-                      name="company_size"
-                      defaultValue={v.company_size ?? ""}
-                      aria-invalid={Boolean(err.company_size)}
-                      aria-describedby={err.company_size ? "dm-company_size-error" : undefined}
-                      className={`${inputClass} appearance-none pr-10`}
-                    >
-                      <option value="" disabled>
-                        Select…
-                      </option>
-                      {COMPANY_SIZES.map((s) => (
-                        <option key={s} value={s}>
-                          {SIZE_LABELS[s]}
+                      <select
+                        id="dm-team_size"
+                        name="team_size"
+                        defaultValue={v.team_size ?? ""}
+                        aria-invalid={Boolean(err.team_size)}
+                        aria-describedby={err.team_size ? "dm-team_size-error" : undefined}
+                        className={`${inputClass} appearance-none pr-10`}
+                      >
+                        <option value="" disabled>
+                          Select…
                         </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink-muted"
-                      aria-hidden
-                    />
+                        {TEAM_SIZES.map((s) => (
+                          <option key={s} value={s}>
+                            {TEAM_SIZE_LABELS[s]}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
                     </div>
                   </Field>
                 </div>
+                <Field id="dm-interested_suite" label="Which suite are you evaluating?" error={err.interested_suite}>
+                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Suite">
+                    {SUITES.map((s) => (
+                      <label
+                        key={s}
+                        className="flex cursor-pointer items-center gap-2 rounded-brand border border-stone px-3 py-2.5 text-[13px] font-medium text-ink transition-colors has-[:checked]:border-pine has-[:checked]:bg-pine-50 has-[:checked]:text-pine"
+                      >
+                        <input
+                          type="radio"
+                          name="interested_suite"
+                          value={s}
+                          defaultChecked={(v.interested_suite || "Veridian One Suite") === s}
+                          className="size-3.5 accent-[#0B3B2D]"
+                        />
+                        {s}
+                      </label>
+                    ))}
+                  </div>
+                </Field>
 
                 {state.status === "error" && state.message && (
                   <p

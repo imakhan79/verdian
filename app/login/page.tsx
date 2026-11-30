@@ -30,7 +30,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
           <LoginForm
             next={safeNext}
-            initialMode={mode === "signup" ? "signup" : "signin"}
+            initialMode={mode === "signup" || mode === "magic" ? mode : "signin"}
             configured={isSupabaseConfigured}
             confirmError={error === "confirm"}
             demoError={error === "demo"}

@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import type { Database } from "@/types/database";
 import type { User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { SUPABASE_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
@@ -10,7 +11,7 @@ export async function createClient() {
     throw new Error("Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.");
   }
   const cookieStore = await cookies();
-  return createServerClient(SUPABASE_URL, SUPABASE_KEY, {
+  return createServerClient<Database>(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (toSet) => {

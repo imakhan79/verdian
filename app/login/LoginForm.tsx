@@ -4,9 +4,11 @@ import { useActionState, useState } from "react";
 import { CircleAlert, Eye, EyeOff, MailCheck, TriangleAlert } from "lucide-react";
 import { Field, SubmitButton, inputClass } from "@/components/landing/FormControls";
 import { DemoLoginButton } from "@/components/landing/DemoLoginButton";
-import { signIn, signUp, type AuthState } from "./actions";
+import { sendMagicLink, signIn, signUp, type AuthState } from "./actions";
 
-type Mode = "signin" | "signup";
+type Mode = "signin" | "signup" | "magic";
+
+const MODE_LABEL: Record<Mode, string> = { signin: "Sign in", signup: "Sign up", magic: "Magic link" };
 const initial: AuthState = { status: "idle", message: "" };
 
 export function LoginForm({
@@ -25,13 +27,17 @@ export function LoginForm({
   const [mode, setMode] = useState<Mode>(initialMode);
   return (
     <>
-      <h1 className="display text-3xl text-ink">{mode === "signin" ? "Welcome back" : "Create your workspace"}</h1>
+      <h1 className="display text-3xl text-ink">{mode === "signup" ? "Create your workspace" : "Welcome back"}</h1>
       <p className="mt-2 text-[15px] text-ink-muted">
-        {mode === "signin" ? "Sign in to your Veridian workspace." : "Start a 30-day trial with full platform access."}
+        {mode === "signup"
+          ? "Start a 30-day trial with all twelve Veridian One apps."
+          : mode === "magic"
+            ? "We'll email you a one-time sign-in link — no password needed."
+            : "Sign in to your Veridian One workspace."}
       </p>
 
-      <div role="tablist" aria-label="Authentication mode" className="mt-8 grid grid-cols-2 rounded-brand border border-stone bg-white p-1">
-        {(["signin", "signup"] as const).map((m) => (
+      <div role="tablist" aria-label="Authentication mode" className="mt-8 grid grid-cols-3 rounded-brand border border-stone bg-white p-1">
+        {(["signin", "signup", "magic"] as const).map((m) => (
           <button
             key={m}
             type="button"
@@ -40,7 +46,7 @@ export function LoginForm({
             onClick={() => setMode(m)}
             className={`h-9 rounded-lg text-sm font-semibold transition-colors ${mode === m ? "bg-pine text-alabaster" : "text-ink-muted hover:text-ink"}`}
           >
-            {m === "signin" ? "Sign in" : "Sign up"}
+            {MODE_LABEL[m]}
           </button>
         ))}
       </div>
@@ -77,12 +83,46 @@ export function LoginForm({
       </div>
 
       {/* Keyed by mode so switching tabs gives each form fresh action state. */}
-      <AuthForm key={mode} mode={mode} next={next} />
+      {mode === "magic" ? <MagicLinkForm next={next} /> : <AuthForm key={mode} mode={mode} next={next} />}
     </>
   );
 }
 
-function AuthForm({ mode, next }: { mode: Mode; next: string }) {
+function MagicLinkForm({ next }: { next: string }) {
+  const [state, formAction] = useActionState(sendMagicLink, initial);
+
+  if (state.status === "check-email") {
+    return (
+      <div role="status" className="mt-8 rounded-brand border border-pine/20 bg-pine-50 p-5 text-sm text-pine">
+        <MailCheck className="size-6" aria-hidden />
+        <p className="mt-3 font-semibold">Check your inbox</p>
+        <p className="mt-1 text-pine/80">
+          We sent a sign-in link to <strong>{state.email}</strong>. It expires in one hour and works once.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form action={formAction} className="mt-6 grid gap-4">
+      <input type="hidden" name="next" value={next} />
+      <Field id="magic-email" label="Work email">
+        <input id="magic-email" name="email" type="email" required autoComplete="email" defaultValue={state.email} placeholder="you@company.com" className={inputClass} />
+      </Field>
+      {state.status === "error" && (
+        <p role="alert" className="flex items-start gap-2 rounded-brand border border-terracotta/30 bg-terracotta-50 px-3 py-2.5 text-sm text-terracotta-hover">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {state.message}
+        </p>
+      )}
+      <SubmitButton pendingLabel="Sending link…" className="mt-2 w-full">
+        Email me a sign-in link
+      </SubmitButton>
+    </form>
+  );
+}
+
+function AuthForm({ mode, next }: { mode: Exclude<Mode, "magic">; next: string }) {
   const [state, formAction] = useActionState(mode === "signin" ? signIn : signUp, initial);
   const [showPassword, setShowPassword] = useState(false);
 

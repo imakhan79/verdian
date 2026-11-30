@@ -20,7 +20,7 @@ export function VeridianLogo({ className = "", inverted = false, showWordmark = 
         <span
           className={`font-display text-[1.2rem] font-bold tracking-[-0.03em] ${inverted ? "text-alabaster" : "text-pine"}`}
         >
-          Veridian
+          Veridian <span className="text-terracotta">One</span>
         </span>
       )}
     </span>
