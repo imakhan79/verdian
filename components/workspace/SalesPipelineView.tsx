@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, ChevronRight, Columns3, FileText, KanbanSquare, List, Plus, Search } from "lucide-react";
+import { ArrowRight, ChevronRight, Columns3, FileText, KanbanSquare, List, Phone, Plus, Search } from "lucide-react";
+import { useSoftphone } from "@/components/console/SoftphoneProvider";
 import { convertDealToInvoice, createDeal, updateDealStage } from "@/app/actions/workspace";
 import { winProbability } from "@/lib/workspace/ai";
 import { money, moneyCompact } from "@/lib/workspace/format";
@@ -161,6 +162,7 @@ export function SalesPipelineView() {
 
 function DealCard({ deal, invoiceNumber, onMove, onConvert, converting, saving }: { deal: Deal; invoiceNumber?: string; onMove: (d: Deal, s: DealStage) => void; onConvert: (d: Deal) => void; converting: boolean; saving: boolean }) {
   const { openAccount } = useShell();
+  const { dial } = useSoftphone();
   const next = nextStage(deal.stage);
   const pending = deal.id.startsWith("temp-");
   return (
@@ -181,7 +183,20 @@ function DealCard({ deal, invoiceNumber, onMove, onConvert, converting, saving }
         {deal.stage !== "Closed Won" && deal.stage !== "Closed Lost" && <AiBadge>{deal.ai_win_probability}%</AiBadge>}
       </div>
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone/70 pt-2.5">
-        <span className="truncate text-[11px] text-ink-subtle">{deal.owner_name}</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          {deal.contact_phone && (
+            <button
+              type="button"
+              onClick={() => dial(deal.contact_phone!, { accountName: deal.account_name, topic: deal.title })}
+              className="flex size-6 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white"
+              aria-label={`Call ${deal.account_name} at ${deal.contact_phone}`}
+              title={`Click to call ${deal.contact_phone}`}
+            >
+              <Phone className="size-3" />
+            </button>
+          )}
+          <span className="truncate text-[11px] text-ink-subtle">{deal.owner_name}</span>
+        </span>
         {deal.stage === "Closed Won" ? (
           saving ? (
             <span className="font-mono text-[11px] text-ink-subtle">Saving…</span>
@@ -206,6 +221,7 @@ function DealCard({ deal, invoiceNumber, onMove, onConvert, converting, saving }
 
 function DealTable({ deals, invoiceByDeal, onMove, onConvert, converting, saving }: { deals: Deal[]; invoiceByDeal: Map<string, { invoice_number: string }>; onMove: (d: Deal, s: DealStage) => void; onConvert: (d: Deal) => void; converting: string | null; saving: Set<string> }) {
   const { openAccount } = useShell();
+  const { dial } = useSoftphone();
   return (
     <Card className="overflow-hidden">
       <div className="overflow-x-auto">
@@ -224,7 +240,16 @@ function DealTable({ deals, invoiceByDeal, onMove, onConvert, converting, saving
           <tbody>
             {deals.map((d) => (
               <tr key={d.id} className="border-b border-stone/60 last:border-0 hover:bg-alabaster/40">
-                <td className="px-5 py-3 font-semibold text-ink">{d.title}</td>
+                <td className="px-5 py-3 font-semibold text-ink">
+                  <span className="flex items-center gap-2">
+                    {d.contact_phone && (
+                      <button type="button" onClick={() => dial(d.contact_phone!, { accountName: d.account_name, topic: d.title })} className="flex size-6 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white" aria-label={`Call ${d.account_name}`} title={d.contact_phone}>
+                        <Phone className="size-3" />
+                      </button>
+                    )}
+                    {d.title}
+                  </span>
+                </td>
                 <td className="px-3 py-3">
                   <button type="button" onClick={() => openAccount(d.account_name)} className="text-pine underline-offset-2 hover:underline">
                     {d.account_name}
@@ -277,6 +302,7 @@ function NewDealDialog({ onClose }: { onClose: () => void }) {
       title: String(form.get("title") ?? ""),
       account_name: String(form.get("account_name") ?? ""),
       contact_email: String(form.get("contact_email") ?? ""),
+      contact_phone: String(form.get("contact_phone") ?? ""),
       amount: Number(form.get("amount") ?? 0),
       stage: String(form.get("stage")) as DealStage,
       owner_name: String(form.get("owner_name") ?? ""),
@@ -289,6 +315,7 @@ function NewDealDialog({ onClose }: { onClose: () => void }) {
       title: input.title || "New deal",
       account_name: input.account_name || "—",
       contact_email: input.contact_email || null,
+      contact_phone: input.contact_phone || null,
       amount: input.amount || 0,
       stage: input.stage,
       owner_name: input.owner_name || "You",

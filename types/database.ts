@@ -37,6 +37,7 @@ export type Database = {
           ai_win_probability: number;
           amount: number;
           contact_email: string | null;
+          contact_phone: string | null;
           created_at: string;
           id: string;
           owner_name: string;
@@ -53,6 +54,8 @@ export type Database = {
           full_name: string | null;
           id: string;
           interested_suite: string | null;
+          agent_seat_count: string | null;
+          primary_use_case: string | null;
           source: string;
           team_size: string | null;
           work_email: string;
@@ -102,9 +105,91 @@ export type Database = {
         "action_task" | "name" | "trigger_event"
       >;
       workspace_seeds: Table<{ seeded_at: string; user_id: string }, never>;
+      voice_calls: Table<
+        {
+          id: string;
+          user_id: string;
+          call_sid: string;
+          caller_name: string;
+          caller_phone: string;
+          account_name: string | null;
+          direction: string;
+          queue_name: string | null;
+          duration_seconds: number;
+          wait_seconds: number;
+          sentiment: string;
+          disposition: string;
+          transcript_json: Json;
+          ai_summary: string | null;
+          created_at: string;
+        },
+        "caller_name" | "caller_phone" | "direction" | "disposition"
+      >;
+      call_queues: Table<
+        {
+          id: string;
+          user_id: string;
+          queue_name: string;
+          ivr_keypress: string;
+          routing_strategy: string;
+          sla_target_seconds: number;
+          waiting_calls: number;
+          active_agents: number;
+          callback_enabled: boolean;
+          created_at: string;
+        },
+        "queue_name" | "ivr_keypress"
+      >;
+      dialer_campaigns: Table<
+        {
+          id: string;
+          user_id: string;
+          campaign_name: string;
+          dialer_mode: string;
+          total_leads: number;
+          connected_count: number;
+          voicemails_dropped: number;
+          voicemail_drop_template: string;
+          status: string;
+          created_at: string;
+        },
+        "campaign_name"
+      >;
+      agent_roster: Table<
+        {
+          id: string;
+          user_id: string;
+          agent_name: string;
+          role: string;
+          skills: string[];
+          presence_status: string;
+          current_call_topic: string | null;
+          calls_handled_today: number;
+          csat_score: number;
+          is_self: boolean;
+          status_since: string;
+          created_at: string;
+        },
+        "agent_name" | "role"
+      >;
+      kb_articles: Table<
+        {
+          id: string;
+          user_id: string;
+          title: string;
+          category: string;
+          trigger_keywords: string[];
+          snippet: string;
+          created_at: string;
+        },
+        "title" | "category" | "snippet"
+      >;
     };
     Views: { [_ in never]: never };
-    Functions: { seed_workspace: { Args: { force?: boolean }; Returns: boolean } };
+    Functions: {
+      seed_workspace: { Args: { force?: boolean }; Returns: boolean };
+      seed_contact_center: { Args: Record<string, never>; Returns: boolean };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

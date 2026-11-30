@@ -1,4 +1,4 @@
-export type Subject = "deal" | "ticket" | "invoice";
+export type Subject = "deal" | "ticket" | "invoice" | "call";
 
 export const TRIGGERS = {
   "deal.created": { label: "When a deal is created", subject: "deal", app: "Sales CRM" },
@@ -8,6 +8,9 @@ export const TRIGGERS = {
   "ticket.critical": { label: "When ticket priority = Critical", subject: "ticket", app: "Service Desk" },
   "invoice.overdue": { label: "When an invoice becomes Overdue", subject: "invoice", app: "Books" },
   "invoice.paid": { label: "When an invoice is Paid", subject: "invoice", app: "Books" },
+  "call.sale_closed": { label: "When Call Disposition = Sale Closed", subject: "call", app: "Voice" },
+  "call.escalated": { label: "When Call Disposition = Escalated", subject: "call", app: "Voice" },
+  "call.callback_scheduled": { label: "When a callback is scheduled", subject: "call", app: "Voice" },
 } as const satisfies Record<string, { label: string; subject: Subject; app: string }>;
 
 export const ACTIONS = {
@@ -28,6 +31,14 @@ export const ACTIONS = {
     onlyFor: ["invoice.overdue"],
   },
   "deal.create_renewal": { label: "Open a renewal deal in Sales CRM", subject: "invoice", app: "Sales CRM", onlyFor: ["invoice.paid"] },
+  "deal.win_and_invoice": {
+    label: "Move Deal to Closed Won & Auto-Send Invoice",
+    subject: "call",
+    app: "Sales CRM + Books",
+    onlyFor: ["call.sale_closed"],
+  },
+  "ticket.create_from_call": { label: "Open a Critical ticket with the transcript", subject: "call", app: "Service Desk", onlyFor: null },
+  "call.notify_supervisor": { label: "Alert the supervisor on the wallboard", subject: "call", app: "Wallboard", onlyFor: null },
 } as const satisfies Record<string, { label: string; subject: Subject; app: string; onlyFor: readonly string[] | null }>;
 
 export type TriggerKey = keyof typeof TRIGGERS;

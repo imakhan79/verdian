@@ -108,7 +108,7 @@ export function EnterpriseMegaNav({ user }: { user: NavUser }) {
           <span className="mx-1 hidden h-6 w-px bg-stone md:block" aria-hidden />
           {user ? (
             <Link href="/dashboard" className="group hidden h-10 items-center gap-2 rounded-brand bg-pine px-4 text-sm font-semibold text-alabaster hover:bg-pine-800 md:inline-flex" title={user.email}>
-              Launch Workspace
+              Open Agent Console
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
           ) : (
@@ -225,7 +225,7 @@ function MobileMenu({ user, onClose, onTrial }: { user: NavUser; onClose: () => 
         <div className="grid gap-2 border-t border-stone p-5">
           {user ? (
             <Link href="/dashboard" className="flex h-11 items-center justify-center gap-2 rounded-brand bg-pine font-semibold text-alabaster">
-              Launch Workspace <ArrowRight className="size-4" aria-hidden />
+              Open Agent Console <ArrowRight className="size-4" aria-hidden />
             </Link>
           ) : (
             <>

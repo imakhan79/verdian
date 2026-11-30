@@ -19,6 +19,13 @@ import { ShellContext } from "./shell-context";
 import { ServiceDeskView } from "./ServiceDeskView";
 import { Toasts } from "./ui";
 import { WorkflowFlowBuilder } from "./WorkflowFlowBuilder";
+import { AgentPresenceBar } from "@/components/console/AgentPresenceBar";
+import { CallLogsAndQaView } from "@/components/console/CallLogsAndQaView";
+import { IvrAndQueueBuilderView } from "@/components/console/IvrAndQueueBuilderView";
+import { PersistentSoftphoneDock } from "@/components/console/PersistentSoftphoneDock";
+import { PowerDialerView } from "@/components/console/PowerDialerView";
+import { SoftphoneProvider } from "@/components/console/SoftphoneProvider";
+import { SupervisorWallboardView } from "@/components/console/SupervisorWallboardView";
 import { useWorkspace } from "./WorkspaceProvider";
 
 export function WorkspaceShell({ initialView }: { initialView: View }) {
@@ -78,6 +85,9 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
     finance: data.invoices.filter((i) => i.status === "Overdue").length,
     flow: data.automations.filter((a) => a.is_active).length,
     agents: data.agents.filter((a) => a.status === "Active").length,
+    wallboard: data.queues.reduce((s, q) => s + q.waiting_calls, 0),
+    ivr: data.queues.length,
+    dialer: data.campaigns.filter((c) => c.status === "Running").length,
   };
 
   const [confirmReset, setConfirmReset] = useState(false);
@@ -95,7 +105,18 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
     });
   };
 
-  const Current = { overview: ExecutiveOverview, sales: SalesPipelineView, service: ServiceDeskView, finance: FinanceBooksView, flow: WorkflowFlowBuilder, agents: AgentStudioView }[view];
+  const Current = {
+    wallboard: SupervisorWallboardView,
+    calls: CallLogsAndQaView,
+    ivr: IvrAndQueueBuilderView,
+    dialer: PowerDialerView,
+    overview: ExecutiveOverview,
+    sales: SalesPipelineView,
+    service: ServiceDeskView,
+    finance: FinanceBooksView,
+    flow: WorkflowFlowBuilder,
+    agents: AgentStudioView,
+  }[view];
   const meta = MODULES[view];
 
   const sidebar = (
@@ -163,26 +184,31 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
         )}
       </div>
 
-      <nav className="mt-4 flex-1 space-y-0.5 overflow-y-auto px-3" aria-label="Workspace apps">
-        {VIEWS.map((v) => {
-          const m = MODULES[v];
-          const active = view === v;
-          return (
-            <button
-              key={v}
-              type="button"
-              onClick={() => go(v)}
-              aria-current={active ? "page" : undefined}
-              className={`group flex w-full items-center gap-3 rounded-brand px-3 py-2.5 text-left text-sm transition-colors ${
-                active ? "bg-white/10 font-semibold text-alabaster" : "text-alabaster/65 hover:bg-white/[0.05] hover:text-alabaster"
-              }`}
-            >
-              <m.icon className={`size-[18px] ${active ? "text-terracotta" : ""}`} aria-hidden />
-              <span className="flex-1">{m.label}</span>
-              {badges[v] ? <span className="rounded-md bg-white/10 px-1.5 font-mono text-[11px] text-alabaster/80">{badges[v]}</span> : null}
-            </button>
-          );
-        })}
+      <nav className="mt-3 flex-1 overflow-y-auto px-3" aria-label="Workspace apps">
+        {(["Contact Center", "CRM & Revenue", "Back-Office & AI"] as const).map((group) => (
+          <div key={group} className="mb-3">
+            <p className="px-3 pt-2 pb-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-alabaster/40 uppercase">{group}</p>
+            {VIEWS.filter((v) => MODULES[v].group === group).map((v) => {
+              const m = MODULES[v];
+              const active = view === v;
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => go(v)}
+                  aria-current={active ? "page" : undefined}
+                  className={`group flex w-full items-center gap-3 rounded-brand px-3 py-2 text-left text-sm transition-colors ${
+                    active ? "bg-white/10 font-semibold text-alabaster" : "text-alabaster/65 hover:bg-white/[0.05] hover:text-alabaster"
+                  }`}
+                >
+                  <m.icon className={`size-[18px] ${active ? "text-terracotta" : ""}`} aria-hidden />
+                  <span className="flex-1">{m.label}</span>
+                  {badges[v] ? <span className="rounded-md bg-white/10 px-1.5 font-mono text-[11px] text-alabaster/80">{badges[v]}</span> : null}
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="space-y-2 border-t border-white/10 p-3">
@@ -219,6 +245,7 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
 
   return (
     <ShellContext.Provider value={{ view, go, openAccount: setAccount, openCopilot }}>
+      <SoftphoneProvider>
       <div className="flex h-dvh overflow-hidden bg-alabaster">
         <aside className="hidden w-64 shrink-0 bg-obsidian lg:block">{sidebar}</aside>
 
@@ -246,14 +273,15 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
             <button
               type="button"
               onClick={() => setPalette(true)}
-              className="mx-auto hidden h-10 w-full max-w-md items-center gap-2.5 rounded-brand border border-stone bg-alabaster/70 px-3 text-sm text-ink-subtle transition-colors hover:border-pine/40 md:flex"
+              className="mx-auto hidden h-10 w-full max-w-xs items-center gap-2.5 rounded-brand border border-stone bg-alabaster/70 px-3 text-sm text-ink-subtle transition-colors hover:border-pine/40 2xl:flex"
             >
               <Search className="size-4" aria-hidden />
-              <span className="flex-1 text-left">Search deals, tickets, invoices, accounts…</span>
+              <span className="flex-1 text-left">Search anything…</span>
               <kbd className="rounded border border-stone bg-white px-1.5 font-mono text-[10px]">Ctrl K</kbd>
             </button>
-            <div className="ml-auto flex items-center gap-2 md:ml-0">
-              <button type="button" onClick={() => setPalette(true)} className="flex size-9 items-center justify-center rounded-lg text-ink-muted hover:bg-alabaster md:hidden" aria-label="Search">
+            <div className="ml-auto flex items-center gap-2 2xl:ml-0">
+              <AgentPresenceBar />
+              <button type="button" onClick={() => setPalette(true)} className="flex size-9 items-center justify-center rounded-lg text-ink-muted hover:bg-alabaster 2xl:hidden" aria-label="Search (Ctrl K)">
                 <Search className="size-[18px]" />
               </button>
               <button
@@ -265,7 +293,7 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
                 }`}
               >
                 <Sparkles className="size-4" aria-hidden />
-                <span className="hidden sm:inline">AI Co-Pilot</span>
+                <span className="hidden 2xl:inline">AI Co-Pilot</span>
               </button>
             </div>
           </header>
@@ -293,7 +321,9 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
 
       {palette && <CommandPalette onClose={() => setPalette(false)} />}
       {account && <Customer360Drawer account={account} onClose={() => setAccount(null)} />}
+      <PersistentSoftphoneDock />
       <Toasts />
+      </SoftphoneProvider>
     </ShellContext.Provider>
   );
 }

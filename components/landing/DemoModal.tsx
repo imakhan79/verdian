@@ -3,19 +3,19 @@
 import { useActionState, useEffect, useRef } from "react";
 import { ChevronDown, CircleAlert, CircleCheck, Clock3, ShieldCheck, Sparkles, X } from "lucide-react";
 import { submitDemoRequest } from "@/app/actions/workspace";
-import { SUITES, TEAM_SIZES, TEAM_SIZE_LABELS, initialDemoState } from "@/lib/demo";
+import { SEAT_COUNTS, SEAT_COUNT_LABELS, USE_CASES, initialDemoState } from "@/lib/demo";
 import { Field, Honeypot, SubmitButton, inputClass } from "./FormControls";
 import type { DemoIntent } from "./DemoModalProvider";
 
 const COPY: Record<DemoIntent, { title: string; body: string; cta: string }> = {
   demo: {
     title: "See Veridian One on your own data",
-    body: "A solutions architect will tailor a 30-minute live walkthrough across CRM, service, finance and AI agents.",
+    body: "A solutions architect will run a live 30-minute walkthrough of AI voice agents, the agent console and your CRM + billing flows.",
     cta: "Request my demo",
   },
   trial: {
     title: "Start your 30-day Veridian One trial",
-    body: "Get a fully provisioned workspace with sample data, all twelve apps and guided onboarding.",
+    body: "Get a provisioned contact center with a test number, AI voice agent, sample CRM data and guided onboarding.",
     cta: "Start free trial",
   },
 };
@@ -179,22 +179,22 @@ export function DemoModal({ intent, onClose }: { intent: DemoIntent; onClose: ()
                       className={inputClass}
                     />
                   </Field>
-                  <Field id="dm-team_size" label="Team size" error={err.team_size}>
+                  <Field id="dm-agent_seat_count" label="Agent seats" error={err.agent_seat_count}>
                     <div className="relative">
                       <select
-                        id="dm-team_size"
-                        name="team_size"
-                        defaultValue={v.team_size ?? ""}
-                        aria-invalid={Boolean(err.team_size)}
-                        aria-describedby={err.team_size ? "dm-team_size-error" : undefined}
+                        id="dm-agent_seat_count"
+                        name="agent_seat_count"
+                        defaultValue={v.agent_seat_count ?? ""}
+                        aria-invalid={Boolean(err.agent_seat_count)}
+                        aria-describedby={err.agent_seat_count ? "dm-agent_seat_count-error" : undefined}
                         className={`${inputClass} appearance-none pr-10`}
                       >
                         <option value="" disabled>
                           Select…
                         </option>
-                        {TEAM_SIZES.map((s) => (
+                        {SEAT_COUNTS.map((s) => (
                           <option key={s} value={s}>
-                            {TEAM_SIZE_LABELS[s]}
+                            {SEAT_COUNT_LABELS[s]}
                           </option>
                         ))}
                       </select>
@@ -202,18 +202,18 @@ export function DemoModal({ intent, onClose }: { intent: DemoIntent; onClose: ()
                     </div>
                   </Field>
                 </div>
-                <Field id="dm-interested_suite" label="Which suite are you evaluating?" error={err.interested_suite}>
-                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Suite">
-                    {SUITES.map((s) => (
+                <Field id="dm-primary_use_case" label="Primary use case" error={err.primary_use_case}>
+                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Primary use case">
+                    {USE_CASES.map((s) => (
                       <label
                         key={s}
                         className="flex cursor-pointer items-center gap-2 rounded-brand border border-stone px-3 py-2.5 text-[13px] font-medium text-ink transition-colors has-[:checked]:border-pine has-[:checked]:bg-pine-50 has-[:checked]:text-pine"
                       >
                         <input
                           type="radio"
-                          name="interested_suite"
+                          name="primary_use_case"
                           value={s}
-                          defaultChecked={(v.interested_suite || "Veridian One Suite") === s}
+                          defaultChecked={(v.primary_use_case || "Full Contact Center + CRM") === s}
                           className="size-3.5 accent-[#0B3B2D]"
                         />
                         {s}

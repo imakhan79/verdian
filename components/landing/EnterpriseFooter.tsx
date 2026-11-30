@@ -4,9 +4,18 @@ import { APPS, INDUSTRIES } from "@/lib/content";
 import { VeridianLogo } from "./VeridianLogo";
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
-  { title: "Customer 360", links: APPS.filter((a) => a.category === "front").map((a) => ({ label: a.name, href: "#suite" })) },
-  { title: "Business OS", links: APPS.filter((a) => a.category === "back").map((a) => ({ label: a.name, href: "#suite" })) },
-  { title: "AI & Data", links: APPS.filter((a) => a.category === "ai").map((a) => ({ label: a.name, href: "#suite" })).concat([{ label: "Interactive sandbox", href: "/login" }]) },
+  { title: "Contact Center", links: APPS.filter((a) => a.category === "voice").map((a) => ({ label: a.name, href: "#platform" })) },
+  { title: "CRM & Back Office", links: APPS.filter((a) => a.category !== "voice").map((a) => ({ label: a.name, href: "#platform" })) },
+  {
+    title: "Developers",
+    links: [
+      { label: "Voice & Messaging APIs", href: "#platform" },
+      { label: "CTI Softphone SDK", href: "#platform" },
+      { label: "Webhooks & Flow triggers", href: "#platform" },
+      { label: "Interactive console", href: "/login" },
+      { label: "System status", href: "#trust" },
+    ],
+  },
   { title: "Industries", links: INDUSTRIES.map((i) => ({ label: i.label, href: "#industries" })).concat([{ label: "Public Sector", href: "#industries" }]) },
   {
     title: "Company",
@@ -14,7 +23,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "Pricing", href: "#pricing" },
       { label: "Customer stories", href: "#customers" },
       { label: "Trust Center", href: "#trust" },
-      { label: "Developers & API", href: "#suite" },
+      { label: "Trust & compliance", href: "#trust" },
       { label: "Careers", href: "#top" },
       { label: "Contact sales", href: "#get-started" },
     ],
@@ -23,13 +32,13 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 
 const CERTS = ["SOC 2 Type II", "ISO 27001", "ISO 42001", "HIPAA", "GDPR", "PCI DSS"];
 
-export function FatEnterpriseFooter() {
+export function EnterpriseFooter() {
   return (
     <footer className="bg-obsidian text-alabaster">
       <div className="container-page grid gap-12 py-16 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-3">
           <VeridianLogo inverted />
-          <p className="mt-5 max-w-xs text-sm leading-relaxed text-alabaster/60">The Unified AI Operating System for Enterprise Revenue &amp; Operations.</p>
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-alabaster/60">Unified Customer 360, Autonomous AI Contact Center &amp; Back-Office OS.</p>
           <ul id="trust" className="mt-6 flex flex-wrap gap-1.5" aria-label="Certifications">
             {CERTS.map((c) => (
               <li key={c} className="flex items-center gap-1 rounded-md border border-white/12 px-2 py-1 font-mono text-[10.5px] text-alabaster/70">

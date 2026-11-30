@@ -1,6 +1,7 @@
 "use client";
 
-import { Building2, Headset, KanbanSquare, Mail, ReceiptText, Sparkles } from "lucide-react";
+import { Building2, Headset, KanbanSquare, Mail, Phone, ReceiptText, Sparkles } from "lucide-react";
+import { useSoftphone } from "@/components/console/SoftphoneProvider";
 import { formatDate, money, relativeTime } from "@/lib/workspace/format";
 import { OPEN_STAGES } from "@/lib/workspace/types";
 import { useShell } from "./shell-context";
@@ -33,6 +34,8 @@ export function Customer360Drawer({ account, onClose }: { account: string; onClo
   const outstanding = invoices.filter((i) => i.status === "Sent" || i.status === "Overdue").reduce((s, i) => s + i.amount, 0);
   const openTickets = tickets.filter((t) => t.status !== "Resolved").length;
   const contacts = Array.from(new Set(deals.map((d) => d.contact_email).filter(Boolean))) as string[];
+  const phones = Array.from(new Set(deals.map((d) => d.contact_phone).filter(Boolean))) as string[];
+  const { dial } = useSoftphone();
   const atRisk = invoices.some((i) => i.status === "Overdue") || tickets.some((t) => t.status !== "Resolved" && (t.priority === "Critical" || t.priority === "High"));
 
   const timeline = [
@@ -77,10 +80,17 @@ export function Customer360Drawer({ account, onClose }: { account: string; onClo
       </div>
 
       <div className="space-y-6 p-6">
-        {contacts.length > 0 && (
+        {(contacts.length > 0 || phones.length > 0) && (
           <div>
             <p className="font-mono text-[10px] font-semibold tracking-[0.12em] text-ink-subtle uppercase">Contacts</p>
             <ul className="mt-2 flex flex-wrap gap-2">
+              {phones.map((p) => (
+                <li key={p}>
+                  <button type="button" onClick={() => dial(p, { accountName: account, topic: "your account" })} className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-xs text-emerald-800 hover:border-emerald-500">
+                    <Phone className="size-3" aria-hidden /> {p}
+                  </button>
+                </li>
+              ))}
               {contacts.map((c) => (
                 <li key={c}>
                   <a href={`mailto:${c}`} className="inline-flex items-center gap-1.5 rounded-full border border-stone px-2.5 py-1 text-xs text-ink hover:border-pine">

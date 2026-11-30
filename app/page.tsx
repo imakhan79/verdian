@@ -1,15 +1,14 @@
-import { BottomCTA } from "@/components/landing/BottomCTA";
+import { CaseStudiesAndBottomCta } from "@/components/landing/CaseStudiesAndBottomCta";
 import { CurrencyProvider } from "@/components/landing/CurrencyContext";
 import { DemoModalProvider } from "@/components/landing/DemoModalProvider";
+import { EnterpriseFooter } from "@/components/landing/EnterpriseFooter";
 import { EnterpriseMegaNav } from "@/components/landing/EnterpriseMegaNav";
-import { EnterpriseProof } from "@/components/landing/EnterpriseProof";
-import { FatEnterpriseFooter } from "@/components/landing/FatEnterpriseFooter";
-import { HeroInteractiveSplit } from "@/components/landing/HeroInteractiveSplit";
-import { IndustrySolutionsTabs } from "@/components/landing/IndustrySolutionsTabs";
-import { InteractivePricingCalculator } from "@/components/landing/InteractivePricingCalculator";
+import { HeroContactCenterSplit } from "@/components/landing/HeroContactCenterSplit";
+import { IndustryTabs } from "@/components/landing/IndustryTabs";
+import { InteractiveTcoCalculator } from "@/components/landing/InteractiveTcoCalculator";
 import { LogoCloud } from "@/components/landing/LogoCloud";
-import { TopUtilityBar } from "@/components/landing/TopUtilityBar";
-import { UnifiedSuiteMatrix } from "@/components/landing/UnifiedSuiteMatrix";
+import { TopAnnouncementBar } from "@/components/landing/TopAnnouncementBar";
+import { UnifiedPlatformGrid } from "@/components/landing/UnifiedPlatformGrid";
 import { getUser } from "@/utils/supabase/server";
 
 export default async function HomePage() {
@@ -19,18 +18,17 @@ export default async function HomePage() {
     <CurrencyProvider>
       <DemoModalProvider>
         <div id="top" />
-        <TopUtilityBar />
+        <TopAnnouncementBar />
         <EnterpriseMegaNav user={user?.email ? { email: user.email } : null} />
         <main>
-          <HeroInteractiveSplit signedIn={Boolean(user)} />
+          <HeroContactCenterSplit signedIn={Boolean(user)} />
           <LogoCloud />
-          <UnifiedSuiteMatrix />
-          <InteractivePricingCalculator />
-          <IndustrySolutionsTabs />
-          <EnterpriseProof />
-          <BottomCTA />
+          <UnifiedPlatformGrid />
+          <InteractiveTcoCalculator />
+          <IndustryTabs />
+          <CaseStudiesAndBottomCta />
         </main>
-        <FatEnterpriseFooter />
+        <EnterpriseFooter />
       </DemoModalProvider>
     </CurrencyProvider>
   );

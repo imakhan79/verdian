@@ -9,7 +9,7 @@ type Row = { id: string; created_at: string };
 type State = WorkspaceData;
 type Msg = { type: "merge"; patch: Patch } | { type: "remove"; collection: Collection; id: string } | { type: "replace"; data: WorkspaceData };
 
-const ASCENDING: Collection[] = ["automations", "agents"];
+const ASCENDING: Collection[] = ["automations", "agents", "roster", "kb"];
 
 function upsert<T extends Row>(rows: T[], incoming: T[], collection: Collection): T[] {
   const byId = new Map(rows.map((r) => [r.id, r]));
@@ -78,6 +78,11 @@ const REALTIME_TABLES: { table: string; collection: Collection }[] = [
   { table: "workflow_automations", collection: "automations" },
   { table: "ai_agents", collection: "agents" },
   { table: "activity_events", collection: "activity" },
+  { table: "voice_calls", collection: "calls" },
+  { table: "call_queues", collection: "queues" },
+  { table: "dialer_campaigns", collection: "campaigns" },
+  { table: "agent_roster", collection: "roster" },
+  { table: "kb_articles", collection: "kb" },
 ];
 
 export function WorkspaceProvider({

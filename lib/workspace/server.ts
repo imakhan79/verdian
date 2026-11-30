@@ -4,21 +4,40 @@ import type { Database } from "@/types/database";
 import { draftReply } from "./ai";
 import { ACTIONS, isActionKey, type TriggerKey } from "./catalog";
 import { addDaysIso } from "./format";
-import type { ActivityEvent, ActivityModule, Agent, AgentRole, Deal, Invoice, Patch, Ticket, WorkspaceData } from "./types";
+import type {
+  ActivityEvent,
+  ActivityModule,
+  Agent,
+  AgentRole,
+  CallQueue,
+  Campaign,
+  Deal,
+  Invoice,
+  Patch,
+  RosterAgent,
+  Ticket,
+  VoiceCall,
+  WorkspaceData,
+} from "./types";
 
 export type Supa = SupabaseClient<Database>;
 
 /** Loads the signed-in user's whole workspace (RLS scopes every query to their rows). */
 export async function loadWorkspace(supabase: Supa): Promise<WorkspaceData> {
-  const [deals, tickets, invoices, automations, agents, activity] = await Promise.all([
+  const [deals, tickets, invoices, automations, agents, activity, calls, queues, campaigns, roster, kb] = await Promise.all([
     supabase.from("deals").select("*").order("created_at", { ascending: false }),
     supabase.from("tickets").select("*").order("created_at", { ascending: false }),
     supabase.from("invoices").select("*").order("created_at", { ascending: false }),
     supabase.from("workflow_automations").select("*").order("created_at", { ascending: true }),
     supabase.from("ai_agents").select("*").order("created_at", { ascending: true }),
     supabase.from("activity_events").select("*").order("created_at", { ascending: false }).limit(60),
+    supabase.from("voice_calls").select("*").order("created_at", { ascending: false }).limit(200),
+    supabase.from("call_queues").select("*").order("ivr_keypress", { ascending: true }),
+    supabase.from("dialer_campaigns").select("*").order("created_at", { ascending: false }),
+    supabase.from("agent_roster").select("*").order("created_at", { ascending: true }),
+    supabase.from("kb_articles").select("*").order("created_at", { ascending: true }),
   ]);
-  const failed = [deals, tickets, invoices, automations, agents, activity].find((r) => r.error);
+  const failed = [deals, tickets, invoices, automations, agents, activity, calls, queues, campaigns, roster, kb].find((r) => r.error);
   if (failed?.error) throw new Error(`Failed to load workspace: ${failed.error.message}`);
   return {
     deals: (deals.data ?? []) as Deal[],
@@ -27,6 +46,11 @@ export async function loadWorkspace(supabase: Supa): Promise<WorkspaceData> {
     automations: automations.data ?? [],
     agents: (agents.data ?? []) as Agent[],
     activity: (activity.data ?? []) as ActivityEvent[],
+    calls: (calls.data ?? []) as unknown as VoiceCall[],
+    queues: (queues.data ?? []) as CallQueue[],
+    campaigns: (campaigns.data ?? []) as Campaign[],
+    roster: (roster.data ?? []) as RosterAgent[],
+    kb: kb.data ?? [],
   };
 }
 
@@ -60,7 +84,7 @@ export async function creditAgent(supabase: Supa, role: AgentRole): Promise<Agen
   return (data as Agent) ?? null;
 }
 
-type Subject = { deal?: Deal; ticket?: Ticket; invoice?: Invoice };
+type Subject = { deal?: Deal; ticket?: Ticket; invoice?: Invoice; call?: VoiceCall };
 
 /**
  * Runs every active automation listening for `trigger` against the record that fired it.
@@ -97,15 +121,66 @@ export async function runAutomations(supabase: Supa, trigger: TriggerKey, subjec
 }
 
 function subjectKind(s: Subject) {
-  return s.deal ? "deal" : s.ticket ? "ticket" : "invoice";
+  return s.call ? "call" : s.deal ? "deal" : s.ticket ? "ticket" : "invoice";
 }
 
 async function performAction(
   supabase: Supa,
   action: keyof typeof ACTIONS,
-  { deal, ticket, invoice }: Subject,
+  { deal, ticket, invoice, call }: Subject,
 ): Promise<{ patch: Patch; notice: string } | null> {
   switch (action) {
+    case "deal.win_and_invoice": {
+      if (!call?.account_name) return null;
+      // The account's largest open deal is the one this call closed.
+      const { data: open } = await supabase
+        .from("deals")
+        .select("*")
+        .eq("account_name", call.account_name)
+        .in("stage", ["Discovery", "Proposal", "Negotiation"])
+        .order("amount", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (!open) return { patch: {}, notice: `no open deal found for ${call.account_name}` };
+      const { data: won } = await supabase.from("deals").update({ stage: "Closed Won", ai_win_probability: 100 }).eq("id", open.id).select().single();
+      const { count } = await supabase.from("invoices").select("id", { count: "exact", head: true }).eq("deal_id", open.id);
+      const patches: Patch[] = [won ? { deals: [won as Deal] } : {}];
+      let invoiceNote = "";
+      if (!count && open.amount > 0) {
+        const { data: inv } = await supabase
+          .from("invoices")
+          .insert({ deal_id: open.id, account_name: open.account_name, amount: open.amount, status: "Sent", due_date: addDaysIso(30) })
+          .select()
+          .single();
+        if (inv) {
+          patches.push({ invoices: [inv as Invoice] });
+          invoiceNote = ` and ${inv.invoice_number} sent`;
+        }
+      }
+      return { patch: mergePatches(...patches), notice: `"${open.title}" moved to Closed Won${invoiceNote}` };
+    }
+    case "ticket.create_from_call": {
+      if (!call) return null;
+      const firstCallerLine = call.transcript_json.find((l) => l.speaker === "Caller")?.text ?? "Escalated voice call";
+      const { data } = await supabase
+        .from("tickets")
+        .insert({
+          account_name: call.account_name ?? call.caller_name,
+          subject: `Call escalation: ${firstCallerLine}`.slice(0, 240),
+          channel: "Voice",
+          priority: "Critical",
+          status: "In Progress",
+          ai_suggested_reply: call.ai_summary,
+        })
+        .select()
+        .single();
+      if (!data) return null;
+      return { patch: { tickets: [data as Ticket] }, notice: `Critical ticket ${data.ticket_number} opened from the call` };
+    }
+    case "call.notify_supervisor": {
+      if (!call) return null;
+      return { patch: {}, notice: `supervisor alerted about ${call.caller_name}${call.account_name ? ` (${call.account_name})` : ""}` };
+    }
     case "invoice.create_draft": {
       if (!deal) return null;
       const { count } = await supabase.from("invoices").select("id", { count: "exact", head: true }).eq("deal_id", deal.id);

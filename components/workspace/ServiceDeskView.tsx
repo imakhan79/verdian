@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, Globe, Headset, Mail, MessageSquare, Phone, Plus, Sparkles, Timer, Wand2 } from "lucide-react";
+import { CircleCheck, Globe, Headset, Mail, MessageCircle, MessageSquare, Phone, PhoneCall, Plus, Sparkles, Timer, Wand2 } from "lucide-react";
 import { createTicket, generateTicketDraft, updateTicket } from "@/app/actions/workspace";
+import { useSoftphone } from "@/components/console/SoftphoneProvider";
 import { formatDuration, relativeTime, slaRemaining } from "@/lib/workspace/format";
 import { TICKET_CHANNELS, TICKET_PRIORITIES, TICKET_STATUSES, type Ticket, type TicketChannel, type TicketPriority, type TicketStatus } from "@/lib/workspace/types";
 import { PRIORITY_TONE, TICKET_TONE } from "./Customer360Drawer";
@@ -15,6 +16,7 @@ const CHANNEL_ICON: Record<TicketChannel, React.ComponentType<{ className?: stri
   "Live Chat": MessageSquare,
   Voice: Phone,
   Portal: Globe,
+  WhatsApp: MessageCircle,
 };
 
 const PRIORITY_RANK: Record<TicketPriority, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 };
@@ -38,7 +40,9 @@ function SlaTimer({ ticket, now }: { ticket: Ticket; now: number | null }) {
 export function ServiceDeskView() {
   const { data, run } = useWorkspace();
   const { openAccount } = useShell();
+  const { dial } = useSoftphone();
   const now = useNow(1000);
+  const phoneFor = (account: string) => data.deals.find((d) => d.account_name === account && d.contact_phone)?.contact_phone ?? null;
   const [filter, setFilter] = useState<Filter>("open");
   const [channel, setChannel] = useState<TicketChannel | "all">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -160,6 +164,11 @@ export function ServiceDeskView() {
                   {selected.account_name}
                 </button>{" "}
                 via {selected.channel} · {now ? relativeTime(selected.created_at, now) : ""}
+                {phoneFor(selected.account_name) && (
+                  <button type="button" onClick={() => dial(phoneFor(selected.account_name)!, { accountName: selected.account_name, topic: `ticket ${selected.ticket_number}` })} className="ml-2 inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[12px] font-semibold text-emerald-700 hover:bg-emerald-600 hover:text-white">
+                    <PhoneCall className="size-3" aria-hidden /> Call customer
+                  </button>
+                )}
               </p>
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <label className="text-xs text-ink-muted">

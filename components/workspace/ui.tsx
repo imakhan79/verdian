@@ -176,7 +176,7 @@ export function EmptyState({ icon: Icon, title, body, action }: { icon: React.Co
 export function Toasts() {
   const { toasts, dismiss } = useWorkspace();
   return (
-    <div className="pointer-events-none fixed right-4 bottom-4 z-[90] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
+    <div className="pointer-events-none fixed right-4 bottom-20 z-[90] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
       {toasts.map((t) => {
         const Icon = t.tone === "error" ? CircleAlert : t.tone === "info" ? Info : CircleCheck;
         return (

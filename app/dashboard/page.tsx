@@ -16,13 +16,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // First visit: populate the workspace with realistic sample data (no-op afterwards).
   const { error: seedError } = await supabase.rpc("seed_workspace");
   if (seedError) console.error("[dashboard] seed_workspace failed", seedError.message);
+  // Contact-center sample data (also backfills workspaces created before the console existed).
+  const { error: ccError } = await supabase.rpc("seed_contact_center");
+  if (ccError) console.error("[dashboard] seed_contact_center failed", ccError.message);
 
   const data = await loadWorkspace(supabase);
   const { app } = await searchParams;
 
   return (
     <WorkspaceProvider initial={data} userId={user.id} email={user.email ?? ""} isDemo={user.app_metadata?.demo === true}>
-      <WorkspaceShell initialView={isView(app) ? app : "overview"} />
+      <WorkspaceShell initialView={isView(app) ? app : "wallboard"} />
     </WorkspaceProvider>
   );
 }

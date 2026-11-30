@@ -5,7 +5,7 @@ import { ArrowRight, BadgeCheck, CircleCheck, Zap } from "lucide-react";
 import { INDUSTRIES } from "@/lib/content";
 import { SectionHeader } from "./SectionHeader";
 
-export function IndustrySolutionsTabs() {
+export function IndustryTabs() {
   const [index, setIndex] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const ind = INDUSTRIES[index];
@@ -19,7 +19,7 @@ export function IndustrySolutionsTabs() {
   return (
     <section id="industries" className="scroll-mt-20 bg-alabaster py-24 lg:py-32">
       <div className="container-page">
-        <SectionHeader eyebrow="Industry solutions" title="Purpose-built for the way your industry runs." body="Pre-configured data models, compliance controls and agent workflows tuned to your sector's operating reality." />
+        <SectionHeader eyebrow="Industry solutions" title="Purpose-built for the way your industry runs." body="Pre-built IVR flows, QA scorecards, AI voice agents and compliance controls tuned to how your sector serves customers." />
 
         <div
           role="tablist"

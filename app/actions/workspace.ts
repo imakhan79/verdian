@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { DEMO_SOURCES, SUITES, TEAM_SIZES, type DemoField, type DemoState } from "@/lib/demo";
+import { DEMO_SOURCES, SEAT_COUNTS, USE_CASES, type DemoField, type DemoState } from "@/lib/demo";
 import { draftReply, winProbability } from "@/lib/workspace/ai";
 import { actionsFor, isActionKey, isTriggerKey } from "@/lib/workspace/catalog";
 import { addDaysIso, money } from "@/lib/workspace/format";
@@ -51,18 +51,18 @@ const demoSchema = z.discriminatedUnion("source", [
     full_name: z.string().trim().min(2, "Enter your full name.").max(120, "Name is too long."),
     work_email: workEmail,
     company_name: companyName,
-    team_size: z.enum(TEAM_SIZES, { error: "Select your team size." }),
-    interested_suite: z.enum(SUITES, { error: "Choose the suite you're evaluating." }),
+    agent_seat_count: z.enum(SEAT_COUNTS, { error: "Select your agent seat count." }),
+    primary_use_case: z.enum(USE_CASES, { error: "Choose your primary use case." }),
   }),
   z.object({
     source: z.literal("cta_banner"),
     work_email: workEmail,
     company_name: companyName,
-    interested_suite: z.enum(SUITES).optional(),
+    primary_use_case: z.enum(USE_CASES).optional(),
   }),
 ]);
 
-const DEMO_FIELDS: DemoField[] = ["full_name", "work_email", "company_name", "team_size", "interested_suite"];
+const DEMO_FIELDS: DemoField[] = ["full_name", "work_email", "company_name", "agent_seat_count", "primary_use_case"];
 
 function read(formData: FormData, key: string) {
   const v = formData.get(key);
@@ -85,8 +85,8 @@ export async function submitDemoRequest(_prev: DemoState, formData: FormData): P
     full_name: read(formData, "full_name"),
     work_email: read(formData, "work_email"),
     company_name: read(formData, "company_name"),
-    team_size: read(formData, "team_size") || undefined,
-    interested_suite: read(formData, "interested_suite") || undefined,
+    agent_seat_count: read(formData, "agent_seat_count") || undefined,
+    primary_use_case: read(formData, "primary_use_case") || undefined,
   });
   if (!parsed.success) {
     const fieldErrors: DemoState["fieldErrors"] = {};
@@ -109,8 +109,8 @@ export async function submitDemoRequest(_prev: DemoState, formData: FormData): P
     work_email: d.work_email,
     company_name: d.company_name,
     full_name: d.source === "hero_modal" ? d.full_name : null,
-    team_size: d.source === "hero_modal" ? d.team_size : null,
-    interested_suite: d.interested_suite ?? null,
+    agent_seat_count: d.source === "hero_modal" ? d.agent_seat_count : null,
+    primary_use_case: d.primary_use_case ?? null,
   });
   if (error) {
     console.error("[submitDemoRequest] insert failed", error.code, error.message);
@@ -160,6 +160,7 @@ const newDealSchema = z.object({
   title: z.string().trim().min(2, "Give the deal a title.").max(160),
   account_name: z.string().trim().min(2, "Enter the account name.").max(160),
   contact_email: z.union([z.literal(""), z.email("Enter a valid contact email.")]).optional(),
+  contact_phone: z.union([z.literal(""), z.string().trim().regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a valid phone number.")]).optional(),
   amount: z.coerce.number().min(0, "Amount can't be negative.").max(1_000_000_000),
   stage: z.enum(DEAL_STAGES),
   owner_name: z.string().trim().max(80).optional(),
@@ -180,6 +181,7 @@ export async function createDeal(input: NewDealInput): Promise<ActionResult<Deal
       title: v.title,
       account_name: v.account_name,
       contact_email: v.contact_email || null,
+      contact_phone: v.contact_phone || null,
       amount: v.amount,
       stage: v.stage,
       owner_name: v.owner_name || "You",
@@ -456,11 +458,25 @@ export async function resetWorkspace(): Promise<ActionResult<WorkspaceData>> {
   const s = await session();
   if (!s) return EXPIRED;
   // Invoices first: they reference deals.
-  for (const table of ["invoices", "deals", "tickets", "workflow_automations", "ai_agents", "activity_events"] as const) {
+  for (const table of [
+    "invoices",
+    "deals",
+    "tickets",
+    "workflow_automations",
+    "ai_agents",
+    "activity_events",
+    "voice_calls",
+    "call_queues",
+    "dialer_campaigns",
+    "agent_roster",
+    "kb_articles",
+  ] as const) {
     const { error } = await s.supabase.from(table).delete().not("id", "is", null);
     if (error) return fail("Couldn't reset the workspace.", error);
   }
   const { error } = await s.supabase.rpc("seed_workspace", { force: true });
   if (error) return fail("Couldn't regenerate the sample data.", error);
+  const { error: ccError } = await s.supabase.rpc("seed_contact_center");
+  if (ccError) return fail("Couldn't regenerate the contact-center data.", ccError);
   return ok(await loadWorkspace(s.supabase));
 }

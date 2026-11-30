@@ -7,9 +7,9 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Veridian One — The Unified AI Operating System for Enterprise Revenue & Operations", template: "%s · Veridian One" },
+  title: { default: "Veridian One — Unified Customer 360, Autonomous AI Contact Center & Back-Office OS", template: "%s · Veridian One" },
   description:
-    "CRM, service, finance, HR, projects and autonomous AI agents on one data layer. Every customer interaction and every back-office workflow in one AI platform.",
+    "AI voice agents, cloud telephony, omnichannel service, CRM and billing on one zero-copy data layer.",
 };
 
 export const viewport: Viewport = { themeColor: "#0B3B2D" };

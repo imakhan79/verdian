@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Bot, Headset, KanbanSquare, ReceiptText, TrendingUp, Trophy, Workflow } from "lucide-react";
+import { Activity, Bot, Headset, KanbanSquare, PhoneCall, ReceiptText, TrendingUp, Trophy, Workflow } from "lucide-react";
 import { money, moneyCompact, relativeTime, slaRemaining } from "@/lib/workspace/format";
 import { OPEN_STAGES, type ActivityModule } from "@/lib/workspace/types";
 import type { View } from "./modules";
@@ -15,6 +15,7 @@ const MODULE_STYLE: Record<ActivityModule, { icon: React.ComponentType<{ classNa
   flow: { icon: Workflow, tint: "bg-violet-50 text-violet-700", view: "flow" },
   agents: { icon: Bot, tint: "bg-stone/60 text-ink", view: "agents" },
   system: { icon: Activity, tint: "bg-pine-50 text-pine", view: "overview" },
+  voice: { icon: PhoneCall, tint: "bg-teal-50 text-teal-700", view: "calls" },
 };
 
 function lastMonths(n: number, now: Date) {
