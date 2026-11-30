@@ -33,6 +33,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             initialMode={mode === "signup" ? "signup" : "signin"}
             configured={isSupabaseConfigured}
             confirmError={error === "confirm"}
+            demoError={error === "demo"}
           />
         </div>
 

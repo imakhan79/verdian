@@ -20,7 +20,7 @@ export default async function HomePage() {
       <AnnouncementBar />
       <MegaNavbar user={user?.email ? { email: user.email } : null} />
       <main>
-        <HeroSection />
+        <HeroSection signedIn={Boolean(user)} />
         <LogoCloud />
         <ProductSuiteGrid />
         <AlternatingFeatures />

@@ -66,8 +66,9 @@ export default async function DashboardPage() {
   if (!user) redirect("/login?next=/dashboard");
 
   const email = user.email ?? "you";
-  const firstName = email.split("@")[0].split(/[._-]/)[0];
-  const displayName = firstName.charAt(0).toUpperCase() + firstName.slice(1);
+  const isDemo = user.app_metadata?.demo === true;
+  const firstName = isDemo ? "there" : email.split("@")[0].split(/[._-]/)[0];
+  const displayName = isDemo ? firstName : firstName.charAt(0).toUpperCase() + firstName.slice(1);
 
   const W = 640;
   const H = 200;
@@ -108,6 +109,22 @@ export default async function DashboardPage() {
       </header>
 
       <main className="container-page py-10">
+        {isDemo && (
+          <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-terracotta/25 bg-terracotta-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-center gap-2 text-sm text-terracotta-hover">
+              <Sparkles className="size-4 shrink-0" aria-hidden />
+              <span>
+                <strong>You&apos;re in the shared demo workspace.</strong> Everything here is sample data.
+              </span>
+            </p>
+            <Link
+              href="/#get-started"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-brand bg-terracotta px-4 text-sm font-semibold text-white transition-colors hover:bg-terracotta-hover"
+            >
+              Get a workspace for your team
+            </Link>
+          </div>
+        )}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="eyebrow text-terracotta-hover">Enterprise overview</p>

@@ -60,6 +60,21 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   return { status: "check-email", message: "Check your inbox to confirm your email, then sign in.", email: parsed.data.email };
 }
 
+/** One-click sign-in to the shared demo workspace. Credentials stay server-side in DEMO_EMAIL / DEMO_PASSWORD. */
+export async function signInDemo() {
+  const email = process.env.DEMO_EMAIL;
+  const password = process.env.DEMO_PASSWORD;
+  if (!isSupabaseConfigured || !email || !password) redirect("/login?error=demo");
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    console.error("[signInDemo] sign-in failed", error.code, error.message);
+    redirect("/login?error=demo");
+  }
+  redirect("/dashboard");
+}
+
 export async function signOut() {
   if (isSupabaseConfigured) {
     const supabase = await createClient();

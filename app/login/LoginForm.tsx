@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { CircleAlert, Eye, EyeOff, MailCheck, TriangleAlert } from "lucide-react";
 import { Field, SubmitButton, inputClass } from "@/components/landing/FormControls";
+import { DemoLoginButton } from "@/components/landing/DemoLoginButton";
 import { signIn, signUp, type AuthState } from "./actions";
 
 type Mode = "signin" | "signup";
@@ -13,11 +14,13 @@ export function LoginForm({
   initialMode,
   configured,
   confirmError,
+  demoError,
 }: {
   next: string;
   initialMode: Mode;
   configured: boolean;
   confirmError: boolean;
+  demoError: boolean;
 }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   return (
@@ -54,6 +57,24 @@ export function LoginForm({
           That confirmation link is invalid or has expired. Sign up again to get a new one.
         </p>
       )}
+
+      {demoError && (
+        <p className="mt-6 flex gap-2 rounded-brand border border-terracotta/30 bg-terracotta-50 p-3 text-sm text-terracotta-hover">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          The demo workspace isn&apos;t available right now. Sign in or create an account instead.
+        </p>
+      )}
+
+      <div className="mt-6">
+        <DemoLoginButton />
+        <p className="mt-2 text-center text-xs text-ink-subtle">No sign-up needed. Explore a sample enterprise workspace.</p>
+      </div>
+
+      <div className="mt-6 flex items-center gap-3 text-xs text-ink-subtle" aria-hidden>
+        <span className="h-px flex-1 bg-stone" />
+        or use your account
+        <span className="h-px flex-1 bg-stone" />
+      </div>
 
       {/* Keyed by mode so switching tabs gives each form fresh action state. */}
       <AuthForm key={mode} mode={mode} next={next} />

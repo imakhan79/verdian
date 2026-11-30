@@ -1,8 +1,9 @@
 import { ArrowRight, CircleCheck, PlayCircle } from "lucide-react";
+import { DemoLoginButton } from "./DemoLoginButton";
 import { OpenDemoButton } from "./DemoModalProvider";
 import { HeroTelemetry } from "./HeroTelemetry";
 
-export function HeroSection() {
+export function HeroSection({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="relative overflow-hidden">
       <div
@@ -52,6 +53,13 @@ export function HeroSection() {
               Explore Platform
             </a>
           </div>
+
+          {!signedIn && (
+            <div className="mt-4 flex animate-fade-up items-center gap-2 text-sm text-ink-muted [animation-delay:210ms]">
+              <span>No time for a call?</span>
+              <DemoLoginButton variant="link" label="Open the live demo workspace — one click" />
+            </div>
+          )}
 
           <ul className="mt-9 flex animate-fade-up flex-wrap gap-x-6 gap-y-2 text-sm text-ink-muted [animation-delay:240ms]">
             {["SOC 2 Type II & ISO 27001", "99.99% uptime SLA", "Live in under 90 days"].map((t) => (
