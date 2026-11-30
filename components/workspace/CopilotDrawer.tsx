@@ -70,7 +70,7 @@ export function CopilotDrawer({ initialAgent, initialPrompt, onClose }: { initia
 
   return (
     <aside
-      className="fixed inset-y-0 right-0 z-[65] flex w-full max-w-md animate-[slide-in_0.25s_cubic-bezier(0.2,0.7,0.2,1)] flex-col border-l border-stone bg-white shadow-2xl xl:static xl:z-auto xl:w-[400px] xl:max-w-none xl:shadow-none"
+      className="fixed inset-y-0 right-0 z-[65] flex w-full max-w-md animate-[slide-in_0.25s_cubic-bezier(0.2,0.7,0.2,1)] flex-col border-l border-stone bg-white shadow-2xl 2xl:static 2xl:z-auto 2xl:w-[400px] 2xl:max-w-none 2xl:shadow-none"
       aria-label="Veridian AI Co-Pilot"
     >
       <header className="flex items-center gap-3 border-b border-stone px-4 py-3">
@@ -163,14 +163,14 @@ export function CopilotDrawer({ initialAgent, initialPrompt, onClose }: { initia
               }
             }}
             rows={1}
-            placeholder="Ask about deals, tickets, invoices or an account…"
-            className="max-h-32 min-h-9 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-sm text-ink outline-none placeholder:text-ink-subtle"
+            placeholder="Ask about your workspace…"
+            className="max-h-32 min-h-9 flex-1 resize-none overflow-hidden bg-transparent px-1.5 py-1.5 text-sm text-ink outline-none placeholder:text-ink-subtle"
           />
           <button type="submit" disabled={!input.trim() || thinking} className="flex size-9 items-center justify-center rounded-lg bg-amber-600 text-white disabled:opacity-40" aria-label="Send">
             <ArrowUp className="size-4" />
           </button>
         </form>
-        <p className="mt-2 text-center font-mono text-[10px] text-ink-subtle">Answers are computed from your live workspace data. Ctrl J toggles this panel.</p>
+        <p className="mt-2 text-center font-mono text-[10px] text-ink-subtle">Answers are computed from your live workspace data. Ctrl + . toggles this panel.</p>
       </div>
     </aside>
   );

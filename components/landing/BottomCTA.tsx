@@ -17,7 +17,7 @@ export function BottomCTA() {
   return (
     <section id="get-started" className="scroll-mt-20 bg-white py-20 lg:py-28">
       <div className="container-page">
-        <div className="relative overflow-hidden rounded-[22px] bg-obsidian px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
+        <div className="relative overflow-clip rounded-[22px] bg-obsidian px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
           <div aria-hidden className="bg-grid absolute inset-0 opacity-[0.1] invert" />
           <div aria-hidden className="absolute -top-32 -right-20 size-[28rem] rounded-full bg-pine/70 blur-3xl" />
           <div aria-hidden className="absolute -bottom-40 -left-20 size-[22rem] rounded-full bg-terracotta/20 blur-3xl" />

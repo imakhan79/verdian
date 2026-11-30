@@ -66,7 +66,11 @@ export function UnifiedSuiteMatrix() {
               <h3 className="mt-5 text-[17px] font-bold tracking-[-0.015em] text-ink">{a.name}</h3>
               <p className="mt-0.5 text-[13px] font-semibold text-terracotta-hover">{a.tagline}</p>
               <p className="mt-3 flex-1 text-[14px] leading-relaxed text-ink-muted">{a.description}</p>
-              <a href="#get-started" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-pine after:absolute after:inset-0 hover:text-terracotta" aria-label={`Learn more about ${a.name}`}>
+              <a
+                href={a.workspaceView ? `/dashboard?app=${a.workspaceView}` : "#get-started"}
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-pine after:absolute after:inset-0 hover:text-terracotta"
+                aria-label={a.workspaceView ? `Open ${a.name} in the live sandbox` : `Learn more about ${a.name}`}
+              >
                 {a.workspaceView ? "Live in the sandbox" : "Learn more"}
                 <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
               </a>

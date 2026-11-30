@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, CornerDownLeft, Menu, Search, X } from "lucide-react";
 import { MEGA_MENUS, SITE_SEARCH, type MegaMenu } from "@/lib/content";
 import { useDemoModal } from "./DemoModalProvider";
@@ -79,7 +80,12 @@ export function EnterpriseMegaNav({ user }: { user: NavUser }) {
                   type="button"
                   aria-expanded={open === m.id}
                   aria-controls={`mega-${m.id}`}
-                  onClick={() => setOpen((o) => (o === m.id ? null : m.id))}
+                  // Mouse hover already opened the panel, so a mouse click keeps it open;
+                  // keyboard activation (detail === 0) toggles it.
+                  onClick={(e) => {
+                    const keyboard = e.detail === 0;
+                    setOpen((o) => (o === m.id && keyboard ? null : m.id));
+                  }}
                   className={`inline-flex h-10 items-center gap-1 rounded-lg px-3 text-[14.5px] font-medium transition-colors ${open === m.id ? "bg-white text-pine shadow-sm" : "text-ink/80 hover:text-ink"}`}
                 >
                   {m.label}
@@ -161,17 +167,20 @@ export function EnterpriseMegaNav({ user }: { user: NavUser }) {
         </div>
       )}
 
-      {mobile && (
-        <MobileMenu
-          user={user}
-          onClose={() => setMobile(false)}
-          onTrial={() => {
-            setMobile(false);
-            openDemo("trial");
-          }}
-        />
-      )}
-      {search && <SiteSearch onClose={() => setSearch(false)} />}
+      {/* Portalled to <body>: the header's backdrop-filter would otherwise trap these fixed overlays inside it. */}
+      {mobile &&
+        createPortal(
+          <MobileMenu
+            user={user}
+            onClose={() => setMobile(false)}
+            onTrial={() => {
+              setMobile(false);
+              openDemo("trial");
+            }}
+          />,
+          document.body,
+        )}
+      {search && createPortal(<SiteSearch onClose={() => setSearch(false)} />, document.body)}
     </header>
   );
 }

@@ -72,7 +72,7 @@ export function LoginForm({
       )}
 
       <div className="mt-6">
-        <DemoLoginButton />
+        <DemoLoginButton next={next} />
         <p className="mt-2 text-center text-xs text-ink-subtle">No sign-up needed. Explore a sample enterprise workspace.</p>
       </div>
 

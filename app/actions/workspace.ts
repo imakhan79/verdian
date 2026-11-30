@@ -354,6 +354,11 @@ export async function createInvoice(input: NewInvoiceInput): Promise<ActionResul
   const parsed = newInvoiceSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0].message);
 
+  if (parsed.data.deal_id) {
+    const { data: existing } = await s.supabase.from("invoices").select("invoice_number").eq("deal_id", parsed.data.deal_id).limit(1).maybeSingle();
+    if (existing) return fail(`That deal is already invoiced as ${existing.invoice_number}.`);
+  }
+
   const { data, error } = await s.supabase.from("invoices").insert({ ...parsed.data, deal_id: parsed.data.deal_id ?? null }).select().single();
   if (error || !data) return fail("Couldn't create the invoice.", error);
   const invoice = data as Invoice;
@@ -366,8 +371,11 @@ export async function updateInvoiceStatus(id: string, status: (typeof INVOICE_ST
   if (!s) return EXPIRED;
   if (!uuid.safeParse(id).success || !INVOICE_STATUSES.includes(status)) return fail("Invalid invoice update.");
 
-  const { data: before } = await s.supabase.from("invoices").select("status").eq("id", id).maybeSingle();
+  const { data: before } = await s.supabase.from("invoices").select("status, due_date").eq("id", id).maybeSingle();
   if (!before) return fail("That invoice no longer exists.");
+  if (status === "Overdue" && before.due_date >= new Date().toISOString().slice(0, 10)) {
+    return fail("An invoice can only be marked overdue after its due date.");
+  }
   if (before.status === status) {
     const { data } = await s.supabase.from("invoices").select("*").eq("id", id).single();
     return ok(data as Invoice);

@@ -72,6 +72,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                 e.preventDefault();
                 setActive((a) => Math.max(a - 1, 0));
               } else if (e.key === "Enter") {
+                // Stop the keypress from "clicking" whatever the result focuses (e.g. a drawer's close button).
+                e.preventDefault();
                 results[active]?.run();
               }
             }}

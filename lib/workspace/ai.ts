@@ -53,10 +53,11 @@ const BODY: Record<Topic, string> = {
 
 /** A context-aware reply draft for the Tier-1 Support Agent. */
 export function draftReply(ticket: Ticket, data: Pick<WorkspaceData, "deals" | "invoices" | "agents">) {
-  const firstName = data.deals
-    .find((d) => d.account_name === ticket.account_name && d.contact_email)
-    ?.contact_email?.split("@")[0]
-    .split(/[._-]/)[0];
+  // Only personal mailboxes (first.last@) yield a name; role mailboxes like ops@ or billing@ do not.
+  const local = data.deals
+    .map((d) => (d.account_name === ticket.account_name ? d.contact_email?.split("@")[0] : undefined))
+    .find((l) => l && /^[a-z]+[._-][a-z]+$/i.test(l));
+  const firstName = local?.split(/[._-]/)[0];
   const greeting = firstName ? `Hi ${firstName.charAt(0).toUpperCase()}${firstName.slice(1)},` : `Hi ${ticket.account_name} team,`;
   const agent = data.agents.find((a) => a.role_type === "Tier-1 Support Agent");
 

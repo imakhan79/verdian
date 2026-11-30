@@ -81,7 +81,7 @@ export function IndustrySolutionsTabs() {
             </dl>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl bg-obsidian p-8 text-alabaster lg:col-span-5">
+          <div className="relative overflow-clip rounded-2xl bg-obsidian p-8 text-alabaster lg:col-span-5">
             <div aria-hidden className="bg-grid absolute inset-0 opacity-[0.12] invert" />
             <div aria-hidden className="absolute -top-24 -right-24 size-64 rounded-full bg-pine blur-3xl" />
             <div className="relative">

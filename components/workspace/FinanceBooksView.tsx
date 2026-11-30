@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CircleCheck, Clock3, FileWarning, Plus, ReceiptText, Send, Undo2 } from "lucide-react";
 import { createInvoice, updateInvoiceStatus } from "@/app/actions/workspace";
-import { addDaysIso, formatDate, money } from "@/lib/workspace/format";
+import { addDaysIso, formatDate, money, todayIso } from "@/lib/workspace/format";
 import { INVOICE_STATUSES, type Invoice, type InvoiceStatus } from "@/lib/workspace/types";
 import { INVOICE_TONE } from "./Customer360Drawer";
 import { useShell } from "./shell-context";
@@ -141,7 +141,7 @@ export function FinanceBooksView() {
                             <CircleCheck className="size-3.5" aria-hidden /> Mark paid
                           </Button>
                         )}
-                        {inv.status === "Sent" && (
+                        {inv.status === "Sent" && inv.due_date < todayIso() && (
                           <Button size="sm" variant="danger" onClick={() => setStatus(inv, "Overdue")}>
                             Mark overdue
                           </Button>
@@ -170,7 +170,9 @@ function NewInvoiceDialog({ onClose }: { onClose: () => void }) {
   const { data, run } = useWorkspace();
   const [saving, setSaving] = useState(false);
   const [dealId, setDealId] = useState("");
-  const wonDeals = data.deals.filter((d) => d.stage === "Closed Won");
+  // Deals that already have an invoice are left out so they cannot be billed twice.
+  const invoicedDeals = new Set(data.invoices.map((i) => i.deal_id).filter(Boolean));
+  const wonDeals = data.deals.filter((d) => d.stage === "Closed Won" && !invoicedDeals.has(d.id));
   const deal = wonDeals.find((d) => d.id === dealId);
   const accounts = Array.from(new Set([...data.deals, ...data.invoices].map((r) => r.account_name))).sort();
 

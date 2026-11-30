@@ -44,7 +44,7 @@ export function AgentStudioView() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl bg-obsidian p-6 text-alabaster sm:p-8">
+      <div className="relative overflow-clip rounded-2xl bg-obsidian p-6 text-alabaster sm:p-8">
         <div aria-hidden className="bg-grid absolute inset-0 opacity-[0.12] invert" />
         <div aria-hidden className="absolute -top-20 -right-10 size-64 rounded-full bg-amber-600/25 blur-3xl" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">

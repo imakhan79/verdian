@@ -30,13 +30,17 @@ export function DemoLoginButton({
   label = "Try the live demo — one click",
   variant = "outline",
   className = "",
+  next = "/dashboard",
 }: {
   label?: string;
   variant?: Variant;
   className?: string;
+  /** Where to land after signing in (same-site path). */
+  next?: string;
 }) {
   return (
     <form action={signInDemo} className={className}>
+      <input type="hidden" name="next" value={next} />
       <Inner label={label} variant={variant} />
     </form>
   );

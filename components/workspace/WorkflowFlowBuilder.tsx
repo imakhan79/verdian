@@ -96,7 +96,7 @@ export function WorkflowFlowBuilder() {
 
         <div className="space-y-4 border-t border-stone p-6">
           <div className="rounded-xl bg-obsidian p-4 font-mono text-[12px] leading-relaxed text-alabaster/85">
-            <span className="text-emerald-400">WHEN</span> {triggerLabel(trigger)}
+            <span className="text-emerald-400">WHEN</span> {triggerLabel(trigger).replace(/^When /, "")}
             <br />
             <span className="text-terracotta">THEN</span> {actionLabel(action)}
           </div>

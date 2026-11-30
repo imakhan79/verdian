@@ -33,6 +33,8 @@ export function SalesPipelineView() {
   const [creating, setCreating] = useState(false);
   const [dragOver, setDragOver] = useState<DealStage | null>(null);
   const [converting, setConverting] = useState<string | null>(null);
+  // Deals whose stage change is still in flight (automations may be drafting their invoice).
+  const [saving, setSaving] = useState<Set<string>>(new Set());
 
   const owners = useMemo(() => Array.from(new Set(data.deals.map((d) => d.owner_name))).sort(), [data.deals]);
   const invoiceByDeal = useMemo(() => new Map(data.invoices.filter((i) => i.deal_id).map((i) => [i.deal_id as string, i])), [data.invoices]);
@@ -45,12 +47,19 @@ export function SalesPipelineView() {
   const move = (deal: Deal, stage: DealStage) => {
     if (deal.stage === stage || deal.id.startsWith("temp-")) return;
     const optimistic: Deal = { ...deal, stage, ai_win_probability: winProbability(stage, deal.amount, Boolean(deal.contact_email)) };
+    setSaving((s) => new Set(s).add(deal.id));
     void run({
       optimistic: { deals: [optimistic] },
       rollback: { deals: [deal] },
       action: () => updateDealStage(deal.id, stage),
       success: `${deal.title} → ${stage}`,
-    });
+    }).finally(() =>
+      setSaving((s) => {
+        const next = new Set(s);
+        next.delete(deal.id);
+        return next;
+      }),
+    );
   };
 
   const convert = async (deal: Deal) => {
@@ -132,7 +141,7 @@ export function SalesPipelineView() {
                   </header>
                   <ul className="flex-1 space-y-2.5">
                     {col.map((deal) => (
-                      <DealCard key={deal.id} deal={deal} invoiceNumber={invoiceByDeal.get(deal.id)?.invoice_number} onMove={move} onConvert={convert} converting={converting === deal.id} />
+                      <DealCard key={deal.id} deal={deal} invoiceNumber={invoiceByDeal.get(deal.id)?.invoice_number} onMove={move} onConvert={convert} converting={converting === deal.id} saving={saving.has(deal.id)} />
                     ))}
                     {col.length === 0 && <li className="rounded-xl border border-dashed border-stone p-4 text-center text-xs text-ink-subtle">Drop deals here</li>}
                   </ul>
@@ -142,7 +151,7 @@ export function SalesPipelineView() {
           </div>
         </div>
       ) : (
-        <DealTable deals={deals} invoiceByDeal={invoiceByDeal} onMove={move} onConvert={convert} converting={converting} />
+        <DealTable deals={deals} invoiceByDeal={invoiceByDeal} onMove={move} onConvert={convert} converting={converting} saving={saving} />
       )}
 
       {creating && <NewDealDialog onClose={() => setCreating(false)} />}
@@ -150,7 +159,7 @@ export function SalesPipelineView() {
   );
 }
 
-function DealCard({ deal, invoiceNumber, onMove, onConvert, converting }: { deal: Deal; invoiceNumber?: string; onMove: (d: Deal, s: DealStage) => void; onConvert: (d: Deal) => void; converting: boolean }) {
+function DealCard({ deal, invoiceNumber, onMove, onConvert, converting, saving }: { deal: Deal; invoiceNumber?: string; onMove: (d: Deal, s: DealStage) => void; onConvert: (d: Deal) => void; converting: boolean; saving: boolean }) {
   const { openAccount } = useShell();
   const next = nextStage(deal.stage);
   const pending = deal.id.startsWith("temp-");
@@ -174,7 +183,9 @@ function DealCard({ deal, invoiceNumber, onMove, onConvert, converting }: { deal
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone/70 pt-2.5">
         <span className="truncate text-[11px] text-ink-subtle">{deal.owner_name}</span>
         {deal.stage === "Closed Won" ? (
-          invoiceNumber ? (
+          saving ? (
+            <span className="font-mono text-[11px] text-ink-subtle">Saving…</span>
+          ) : invoiceNumber ? (
             <Pill tone="mint">
               <FileText className="size-3" aria-hidden /> <span className="font-mono">{invoiceNumber}</span>
             </Pill>
@@ -193,7 +204,7 @@ function DealCard({ deal, invoiceNumber, onMove, onConvert, converting }: { deal
   );
 }
 
-function DealTable({ deals, invoiceByDeal, onMove, onConvert, converting }: { deals: Deal[]; invoiceByDeal: Map<string, { invoice_number: string }>; onMove: (d: Deal, s: DealStage) => void; onConvert: (d: Deal) => void; converting: string | null }) {
+function DealTable({ deals, invoiceByDeal, onMove, onConvert, converting, saving }: { deals: Deal[]; invoiceByDeal: Map<string, { invoice_number: string }>; onMove: (d: Deal, s: DealStage) => void; onConvert: (d: Deal) => void; converting: string | null; saving: Set<string> }) {
   const { openAccount } = useShell();
   return (
     <Card className="overflow-hidden">
@@ -237,7 +248,9 @@ function DealTable({ deals, invoiceByDeal, onMove, onConvert, converting }: { de
                 <td className="px-3 py-3 text-ink-muted">{d.owner_name}</td>
                 <td className="px-5 py-3 text-right">
                   {d.stage === "Closed Won" &&
-                    (invoiceByDeal.get(d.id) ? (
+                    (saving.has(d.id) ? (
+                      <span className="font-mono text-xs text-ink-subtle">Saving…</span>
+                    ) : invoiceByDeal.get(d.id) ? (
                       <span className="font-mono text-xs text-emerald-700">{invoiceByDeal.get(d.id)!.invoice_number}</span>
                     ) : (
                       <Button size="sm" variant="primary" loading={converting === d.id} onClick={() => onConvert(d)}>

@@ -31,17 +31,21 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
   const [copilot, setCopilot] = useState<{ open: boolean; agent: Agent | null; prompt?: string; key: number }>({ open: false, agent: null, key: 0 });
   const [resetting, startReset] = useTransition();
   const launcherRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
 
   const go = useCallback((v: View) => {
     setView(v);
     setLauncher(false);
     setMobileNav(false);
+    mainRef.current?.scrollTo({ top: 0 });
     const url = new URL(window.location.href);
     url.searchParams.set("app", v);
     window.history.replaceState(null, "", url);
   }, []);
 
   const openCopilot = useCallback((opts?: { agent?: Agent | null; prompt?: string }) => {
+    // The Customer 360 drawer would sit on top of the Co-Pilot, so close it first.
+    setAccount(null);
     setCopilot((c) => ({ open: true, agent: opts?.agent ?? null, prompt: opts?.prompt, key: c.key + 1 }));
   }, []);
 
@@ -51,7 +55,8 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
         e.preventDefault();
         setPalette((p) => !p);
       }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
+      // Ctrl/⌘ + . (Ctrl+J is reserved by Chrome for Downloads).
+      if ((e.metaKey || e.ctrlKey) && e.key === ".") {
         e.preventDefault();
         setCopilot((c) => ({ ...c, open: !c.open, agent: null, prompt: undefined, key: c.key + 1 }));
       }
@@ -75,11 +80,20 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
     agents: data.agents.filter((a) => a.status === "Active").length,
   };
 
-  const reset = () =>
+  const [confirmReset, setConfirmReset] = useState(false);
+  const reset = () => {
+    // Two-step: the first click arms the button for 4 seconds, the second wipes and reseeds.
+    if (!confirmReset) {
+      setConfirmReset(true);
+      setTimeout(() => setConfirmReset(false), 4000);
+      return;
+    }
+    setConfirmReset(false);
     startReset(async () => {
       const fresh = await run({ action: resetWorkspace, success: "Sample workspace regenerated." });
       if (fresh) replaceAll(fresh);
     });
+  };
 
   const Current = { overview: ExecutiveOverview, sales: SalesPipelineView, service: ServiceDeskView, finance: FinanceBooksView, flow: WorkflowFlowBuilder, agents: AgentStudioView }[view];
   const meta = MODULES[view];
@@ -102,7 +116,6 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
         >
           <Grip className="size-4 text-terracotta" aria-hidden />
           <span className="flex-1 font-semibold">All apps</span>
-          <kbd className="rounded border border-white/15 px-1 font-mono text-[10px] text-alabaster/50">9</kbd>
         </button>
         {launcher && (
           <div className="absolute top-full left-3 z-50 mt-2 w-[19rem] animate-pop-in rounded-2xl border border-stone bg-white p-3 shadow-2xl">
@@ -184,7 +197,7 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
           className="flex w-full items-center gap-2 rounded-brand px-2 py-2 text-left text-[13px] text-alabaster/65 hover:bg-white/[0.05] hover:text-alabaster disabled:opacity-60"
         >
           <RotateCcw className={`size-4 ${resetting ? "animate-spin" : ""}`} aria-hidden />
-          {resetting ? "Regenerating…" : "Reset sample data"}
+          {resetting ? "Regenerating…" : confirmReset ? "Click again to wipe & reseed" : "Reset sample data"}
         </button>
         <div className="flex items-center gap-2 rounded-brand bg-white/[0.04] p-2">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-terracotta text-[11px] font-bold text-white">
@@ -268,7 +281,7 @@ export function WorkspaceShell({ initialView }: { initialView: View }) {
           )}
 
           <div className="flex min-h-0 flex-1">
-            <main className="min-w-0 flex-1 overflow-y-auto">
+            <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto">
               <div key={view} className="mx-auto max-w-[1400px] animate-fade-up p-4 sm:p-6 lg:p-8">
                 <Current />
               </div>

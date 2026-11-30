@@ -45,7 +45,7 @@ const CASES = [
 
 export function EnterpriseProof() {
   return (
-    <section id="customers" className="relative scroll-mt-20 overflow-hidden bg-pine py-24 lg:py-32">
+    <section id="customers" className="relative scroll-mt-20 overflow-clip bg-pine py-24 lg:py-32">
       <div aria-hidden className="bg-grid absolute inset-0 opacity-[0.12] invert" />
       <div aria-hidden className="absolute -bottom-40 left-1/2 h-80 w-[70rem] -translate-x-1/2 rounded-full bg-terracotta/15 blur-3xl" />
       <div className="relative container-page">

@@ -85,7 +85,7 @@ export async function sendMagicLink(_prev: AuthState, formData: FormData): Promi
 }
 
 /** One-click sign-in to the shared demo workspace. Credentials stay server-side in DEMO_EMAIL / DEMO_PASSWORD. */
-export async function signInDemo() {
+export async function signInDemo(formData: FormData) {
   const email = process.env.DEMO_EMAIL;
   const password = process.env.DEMO_PASSWORD;
   if (!isSupabaseConfigured || !email || !password) redirect("/login?error=demo");
@@ -96,7 +96,7 @@ export async function signInDemo() {
     console.error("[signInDemo] sign-in failed", error.code, error.message);
     redirect("/login?error=demo");
   }
-  redirect("/dashboard");
+  redirect(safeNext(formData.get("next")));
 }
 
 export async function signOut() {

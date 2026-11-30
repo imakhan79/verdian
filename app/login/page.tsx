@@ -44,13 +44,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div aria-hidden className="bg-grid absolute inset-0 opacity-15 invert" />
         <div aria-hidden className="absolute -right-32 -bottom-32 size-[30rem] rounded-full bg-terracotta/25 blur-3xl" />
         <div className="relative">
-          <p className="eyebrow text-terracotta-50/80">Veridian Workspace</p>
-          <p className="mt-4 max-w-md display text-4xl leading-tight">Your revenue operating system, one sign-in away.</p>
+          <p className="eyebrow text-terracotta-50/80">Veridian One Workspace</p>
+          <p className="mt-4 max-w-md display text-4xl leading-tight">Every app and every agent, one sign-in away.</p>
         </div>
         <ul className="relative space-y-4">
           {[
-            { icon: TrendingUp, t: "Live pipeline and forecast", d: "Updated continuously by your agents" },
-            { icon: Bot, t: "212 agents on duty", d: "Planning, acting and verifying around the clock" },
+            { icon: TrendingUp, t: "CRM, service and books together", d: "Twelve apps on one customer record" },
+            { icon: Bot, t: "Autonomous agents on duty", d: "Drafting replies, chasing invoices, enriching deals" },
             { icon: ShieldCheck, t: "Governed by default", d: "Every action audited and policy-checked" },
           ].map(({ icon: Icon, t, d }) => (
             <li key={t} className="glass flex items-center gap-4 rounded-xl border-white/15 bg-white/[0.07] p-4 shadow-none">

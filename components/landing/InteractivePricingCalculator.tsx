@@ -120,7 +120,7 @@ export function InteractivePricingCalculator() {
           </div>
 
           <div className={`grid gap-6 lg:col-span-7 ${compare ? "md:grid-cols-2" : ""}`}>
-            <div className="relative flex flex-col overflow-hidden rounded-2xl bg-pine p-6 text-alabaster sm:p-8">
+            <div className="relative flex flex-col overflow-clip rounded-2xl bg-pine p-6 text-alabaster sm:p-8">
               <div aria-hidden className="bg-grid absolute inset-0 opacity-15 invert" />
               <div className="relative flex flex-1 flex-col">
                 <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-amber-400 uppercase">Veridian One All-Inclusive</p>
